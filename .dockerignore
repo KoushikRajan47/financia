@@ -1,0 +1,32 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+coverage/
+test-results/
+.tmp_verify/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases & runtime data (mounted via persistent disk in production)
+/data/
+!/frontend/data/
+backend/data/
+*.db
+*.db-*
+*.sqlite*
+
+# Git, CI, docs, and local tooling
+.git/
+.github/
+.aistudio/
+.playwright-cli/
+docs/design-references/
+e2e/
+scripts/
+*.zip
+*.log
+.DS_Store

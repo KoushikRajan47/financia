@@ -1,0 +1,72 @@
+# Render Blueprint for Financia (full-stack Express API + Vite SPA + SQLite disk)
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: financia
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Persistent disks require Starter or higher (Free tier does not support disks).
+    # Standard (2 GB RAM) is recommended for heavy CAS PDF parsing & 14k catalog sync.
+    plan: starter
+    # Alternatives: oregon, ohio, virginia, frankfurt
+    region: singapore
+    branch: main
+    autoDeploy: true
+    # Keep at 1 instance while using SQLite WAL + in-memory rate limiting / token revocation.
+    numInstances: 1
+    healthCheckPath: /api/health
+    disk:
+      name: financia-data
+      # Matches WORKDIR /app in Dockerfile so all 3 SQLite DBs live on this disk
+      mountPath: /app/data
+      sizeGB: 2
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: NGINX_PORT
+        value: "0"
+      - key: FINANCIA_ENABLE_DEMO_USER
+        value: "false"
+      - key: FINANCIA_WORKSPACE_DB_PATH
+        value: /app/data/user_workspace.db
+      - key: DATABASE_PATH
+        value: /app/data/amfi_nav_master.db
+      - key: AUTH_SESSION_SECRET
+        generateValue: true
+      # Prompted on Blueprint setup (fill these in the Render dashboard):
+      - key: APP_URL
+        sync: false
+      - key: FINANCIA_ADMIN_EMAILS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # Optional market & data provider keys (uncomment any you use):
+      # - key: FINNHUB_API_KEY
+      #   sync: false
+      # - key: FMP_API_KEY
+      #   sync: false
+      # - key: TWELVE_DATA_API_KEY
+      #   sync: false
+      # - key: ALPHA_VANTAGE_API_KEY
+      #   sync: false
+      # - key: MARKETSTACK_API_KEY
+      #   sync: false
+      # - key: API_NINJAS_KEY
+      #   sync: false
+      # - key: FOREX_API_KEY
+      #   sync: false
+      # - key: NEWS_API_KEY
+      #   sync: false
+      # - key: ALPACA_API_BASE_URL
+      #   value: https://paper-api.alpaca.markets
+      # - key: ALPACA_API_KEY
+      #   sync: false
+      # - key: ALPACA_API_SECRET
+      #   sync: false
+      # Only needed if hosting a separate static frontend (e.g., GitHub Pages):
+      # - key: ALLOWED_CORS_ORIGINS
+      #   sync: false
