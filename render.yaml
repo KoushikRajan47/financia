@@ -1,4 +1,6 @@
-# Render Blueprint for Financia (full-stack Express API + Vite SPA + SQLite disk)
+# Render Blueprint for Financia — FREE TIER ($0/mo, no credit card required)
+# Note: Free tier sleeps after 15 min idle and resets local SQLite files (/app/data) on restart.
+# Google Sign-In & Firestore portfolios remain persistent in Firebase.
 # Docs: https://render.com/docs/blueprint-spec
 
 services:
@@ -7,21 +9,12 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    # Persistent disks require Starter or higher (Free tier does not support disks).
-    # Standard (2 GB RAM) is recommended for heavy CAS PDF parsing & 14k catalog sync.
-    plan: starter
+    plan: free
     # Alternatives: oregon, ohio, virginia, frankfurt
     region: singapore
     branch: main
     autoDeploy: true
-    # Keep at 1 instance while using SQLite WAL + in-memory rate limiting / token revocation.
-    numInstances: 1
     healthCheckPath: /api/health
-    disk:
-      name: financia-data
-      # Matches WORKDIR /app in Dockerfile so all 3 SQLite DBs live on this disk
-      mountPath: /app/data
-      sizeGB: 2
     envVars:
       - key: NODE_ENV
         value: production

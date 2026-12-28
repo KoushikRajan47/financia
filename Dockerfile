@@ -49,4 +49,6 @@ EXPOSE 10000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 10000) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-CMD ["npm", "start"]
+# Auto-seed AMFI NAV DB from amfi_nav_dev.sql on startup if DATABASE_PATH is missing
+# (keeps Render Free tier working immediately after cold restarts without overwriting persistent disks).
+CMD ["sh", "-c", "mkdir -p /app/data && node --input-type=module -e \"import fs from 'node:fs'; import path from 'node:path'; import Database from 'better-sqlite3'; const p = process.env.DATABASE_PATH || '/app/data/amfi_nav_master.db'; if (!fs.existsSync(p) && fs.existsSync('amfi_nav_dev.sql')) { fs.mkdirSync(path.dirname(p), { recursive: true }); const db = new Database(p); db.exec(fs.readFileSync('amfi_nav_dev.sql', 'utf8')); db.close(); console.log('[Financia] Seeded AMFI NAV DB at', p); }\" && exec node server.ts"]
